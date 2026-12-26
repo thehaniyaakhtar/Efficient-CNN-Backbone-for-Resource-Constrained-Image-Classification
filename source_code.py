@@ -196,7 +196,9 @@ class SECNN(nn.Module):
             
             CNNBlock(32, 64),
             SEBlock(64),
-            nn.MaxPool2d(1)
+            nn.MaxPool2d(2),
+            
+            nn.AdaptiveAvgPool2d(1)
         )
         
         self.fc = nn.Linear(64, 10)
@@ -253,7 +255,7 @@ def train(model, epochs = 5):
             total_loss += loss.item()
             
         avg_loss = total_loss / len(trainloader)    
-        print(f"Epoch {epoch+1}, Avg Loss: {total_loss: .4f}")
+        print(f"Epoch {epoch+1}, Avg Loss: {avg_loss:.4f}")
         
 
 models = {
@@ -263,11 +265,6 @@ models = {
     "MobileNet": MobileNetCNN()
 }
         
-for name, model in models.items():
-    print(f"\nTraining {name} model")
-    train(model)
-
-
 def evaluate(model, loader):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.eval()  # turn off training behavior
@@ -305,21 +302,3 @@ for name, model in models.items():
 print("\nFinal Comparison:")
 for name, acc in results.items():
     print(f"{name}: {acc:.2f}%")
-    
-results = {}
-
-for name, model in models.items():
-    print(f"\nTraining {name}")
-
-    train(model)
-
-    acc = evaluate(model, testloader)
-
-    results[name] = {
-        "accuracy": acc,
-    }
-
-# Print nicely
-print("\nFinal Comparison:")
-for name, r in results.items():
-    print(f"{name}: Acc={r['accuracy']:.2f}%")
